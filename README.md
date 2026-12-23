@@ -6,7 +6,7 @@
 [![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314E.svg)](https://docs.ros.org/en/jazzy/)
 
 > ROS 2 工作区「启动控制中心」：扫描包 → 浏览 launch/可执行 → 参数表单 → 一键启动 → 进程管理。
-> 苹果风格 PyQt6 桌面应用，core/gui 分层，可单测，可扩展。
+> PyQt6 桌面应用，core/gui 分层，可单测，可扩展。由GPT6.3与deepseek合作搭建，本人负责许愿和挑刺。
 >
 > *A PyQt6 desktop control center for ROS 2 workspaces: scan packages, browse launch files and
 > executables, fill in launch arguments, start/stop processes, and orchestrate multi-step stacks
