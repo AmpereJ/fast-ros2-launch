@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ackman-SAC · 工具验收 | fast-ros2-launch 2.2.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101920;color:#f2f5f6;font:16px/1.65 system-ui,sans-serif}
+main{max-width:1480px;margin:auto;padding:2vw 3vw}nav,header,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,38px)}h2{font-size:20px}
+small,footer{color:#adbec7;font-variant-numeric:tabular-nums}nav{margin:20px 0;gap:6px}
+button,a{font:inherit;cursor:pointer;color:inherit}button{padding:6px 12px;border-radius:7px;border:1px solid #425563;background:#192831}
+button[aria-pressed=true],button:hover{background:#95e7d7;color:#0b2530;border-color:#95e7d7}
+figure{margin:0;background:#182934;border-radius:12px;overflow:hidden}img{width:100%;height:min(61vh,820px);object-fit:contain;display:block;background:#0a1117}
+figcaption{padding:16px 20px}p{color:#cbdbe2}a{color:#95e7d7}footer{padding-top:14px}footer a{margin-left:auto}
+</style>
+<main>
+<header><h1>ackman-SAC · 实机验收</h1><small>fast-ros2-launch 2.2.0　/　Jazzy · X11　/　2026-12-21</small></header>
+<p>真实 Gazebo 仿真。训练和测试分别启动，使用隔离的模型输出与权重副本。点击图片查看原始尺寸。</p>
+<nav aria-label="选择验收项目"></nav>
+<figure>
+<a id="full" target="_blank" rel="noopener"><img id="screen" alt=""></a>
+<figcaption aria-live="polite"><h2></h2><p id="note"></p></figcaption>
+</figure>
+<footer><button id="prev">← 上一张</button><button id="next">下一张 →</button><span id="count"></span></footer>
+</main>
+<script>
+const slides=[
+["rqt_graph","信息流图","rqt_graph · 节点与话题","可见 /ros_gz_bridge、/scan、/drl_environment 与 /cmd_vel 等链路。/sac_agent 通过服务与环境通信，请切到下一张。"],
+["services","服务","服务端点 · /step_comm","在服务视图筛选 sac_agent，查看 /sac_agent → /step_comm → /drl_environment。发现信息不代表实际调用次数。"],
+["scan","话题采样","/scan · 实时采样","读取 LaserScan 消息头、QoS、收到的条数及窗口内频率与带宽。采样器不计入订阅数。"],
+["rqt_topic","话题浏览","rqt_topic · LaserScan","勾选并展开 /scan，检查角度、距离及数组。各截图采样窗口不同，瞬时频率会有差异。"],
+["rqt_plot","曲线","rqt_plot · 仿真时钟","选择 /clock/clock/nanosec。跨秒后纳秒分量归零，图中可见回落。"],
+["rqt_reconfigure","节点参数","rqt_reconfigure · /ros_gz_bridge","检查配置文件与 QoS 参数。首次发现后自动刷新，本次只读取参数。"],
+["rqt_console","日志","rqt_console · 真实雷达帧摘要","验收节点 frl_scan_check 收到 /scan 后发布摘要日志，显示坐标系、束数和最近距离。"],
+["rqt_image_view","图像","rqt_image_view · 演示输入","该协议没有摄像头话题。使用 ROS image_tools 的 cam2image 演示模式发布 /frl_demo_image，未接入设备摄像头。"],
+["rviz2","RViz2","RViz2 · 激光俯视图","独立窗口。验收配置以 base_laser_link 为固定帧，直接显示 /scan。该工程未提供完整 TF 树，因此保留警告。"],
+["params","传参","测试模式 · 会话与回合","选择测试后自动定位测试会话和回合。使用 sac_20_stage_4 第 7700 回合的本地副本。"],
+["test-running","测试","测试 · 已加载权重","测试进程收到回合结果 SUCCESS。只验证启动和推理链路，不评价算法表现。"],
+["train-running","训练","短训练 · 4 回合共 160 步","验收使用 observe=8、batch=8、每回合上限 40 步。TIMEOUT 是触及实验步数限制，已记录损失并写出检查点。"],
+["config","编辑","编辑器 · 工程桥接配置","只读核对真实的 ros_gz_bridge.yaml。没有修改该配置或重建用户的安装树。"],
+["../v2.2.0-editor","构建","保存并构建 · 隔离工作区","另用实验目录内的 ament_cmake 包执行真正的 colcon build，并核对安装后的 YAML。"]
+]
+const byId=id=>document.getElementById(id)
+const nav=document.querySelector("nav")
+let current=0
+function show(i){
+ current=(i+slides.length)%slides.length
+ const [file,label,title,detail]=slides[current]
+ byId("full").href=byId("screen").src=file+".png"
+ byId("screen").alt=title
+ document.querySelector("h2").textContent=title
+ byId("note").textContent=detail
+ byId("count").textContent=(current+1)+" / "+slides.length
+ Array.from(nav.children).forEach((b,j)=>b.setAttribute("aria-pressed",String(j===current)))
+}
+slides.forEach((s,i)=>{let b=document.createElement("button");b.textContent=s[1];b.onclick=()=>show(i);nav.appendChild(b)})
+byId("prev").onclick=()=>show(current-1)
+byId("next").onclick=()=>show(current+1)
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")show(current-1);if(e.key==="ArrowRight")show(current+1)})
+show(0)
+</script>
+</html>

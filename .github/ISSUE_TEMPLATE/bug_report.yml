@@ -1,0 +1,35 @@
+name: 问题报告
+description: 功能异常 / 启动失败 / 界面问题
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        贴日志时请贴关键片段；`~/.cache/fast_ros2_launch/app.log` 与 `launch.log` 最有帮助。
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 期望什么、实际什么
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 最小工作区 + 点了什么
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      description: Ubuntu / ROS 2 发行版 / Python / PyQt6 版本
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: app.log / launch.log / 终端输出（关键片段）
+      render: text

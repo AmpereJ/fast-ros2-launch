@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fast-ros2-launch"
+version = "2.2.1"
+description = "ROS 2 工作区启动控制中心：扫描包 → 参数表单 → 一键启动 → 进程管理；V2 启动协议 fast_ros2_launch.json（PyQt6）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "amperepig" }]
+keywords = ["ros2", "launch", "gui", "pyqt6", "qt"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: User Interfaces",
+]
+
+[project.optional-dependencies]
+gui = ["PyQt6>=6.5"]
+dev = ["pytest>=8", "PyQt6>=6.5", "ruff>=0.6"]
+
+[project.scripts]
+fast-ros2-launch = "fast_ros2_launch.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-p no:launch_testing"
+testpaths = ["src/tests"]
+# ---------------------------------------------------------------------------
+# 代码规范（第 11 轮整理时启用）：`ruff check src/` 必须零问题
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+exclude = ["experiments", ".venv", "build", "install", "log"]
+
+[tool.ruff.lint]
+# F=pyflakes（未用导入/未定义名），E9=语法级错误，B=常见陷阱，SIM=可简化写法
+select = ["F", "E9", "B007", "SIM105"]
+ignore = [
+    "SIM105",  # contextlib.suppress 改写属风格偏好，不改语义，暂不强制
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/tests/*" = ["F401", "F811"]   # 测试文件允许 fixture 导入与重名
