@@ -72,6 +72,22 @@
 | `gui/themes.py` | 亮/暗双主题 QSS（全部走 token） | `apply_theme` / `build_qss` / `TOKENS` / `current_tokens` |
 | `gui/workers.py` | QThread 封装：把阻塞调用挪出 GUI 线程 | `Worker(fn, *args, **kwargs)`（`tag` 传上下文）/ `retire()`；信号 `done/failed/finished_any`；**捕 BaseException** |
 
+### 远程模块（v2.4）
+
+| 模块 | 职责 | 对外接口 |
+|---|---|---|
+| remote/client.py、web/{index.html,screen.css,screen.js,workspace.js,tools.js} | aiohttp 回环入口、凭据校验、浏览器交互和本机绘图 | fast-ros2-remote |
+| remote/transport.py | OpenSSH argv 构造、握手、限时等待和子进程回收 | ssh_command、tunnel、command |
+| remote/profiles.py | 连接设置校验、单个自动连接目标、原子替换 | Profiles |
+| remote/host_files.py | 远端登录用户的目录、限额传输与冲突检查 | execute |
+| remote/host_terminal.py | PTY 登录 shell、窗口尺寸、信号 | SSH 标准流 |
+| remote/host_service.py | 安装、校验、启停、卸载与私有套接字转发 | manage、relay |
+| remote/payload.py、agent.py | 压缩 core 源码、临时目录内按 JSON 行调用原有扫描、协议、进程、编辑和监控模块 | payload、Agent |
+| scripts/frl-session.py | SSH 标准流桥接，flock 保证单实例，启动和回收 X11、窗口管理器与原 GUI | Linux 完整模式 |
+| scripts/prepare-remote.py、remote-client.py、build-windows.cmd | 校验 noVNC 和 xterm.js、Windows 启动入口与打包 | PyInstaller |
+
+轻量与托管连接共用代理和界面。托管连接由 systemd 为每个 SSH 转发启动一个代理，轻量连接临时传送代理。两者在主控机绘制，目标脚本仅依赖 core 与标准库，ROS 探针在独立进程加载。完整模式使用 noVNC 和独立显示，直接复用原 GUI。core 不依赖 Qt、HTTP 或 SSH。连接和生命周期详见 [远程调试](REMOTE.md)。
+
 ## 3. 一次「启动」的数据流
 
 ```

@@ -84,6 +84,8 @@ def _present_window(win) -> None:
     def _drop_top():
         win.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, False)
         win.show()
+        if os.environ.get("FRL_REMOTE_SESSION"):
+            win.showMaximized()
         win.raise_()
         win.activateWindow()
 
@@ -95,6 +97,11 @@ def main() -> None:
 
     启动期任何异常：写日志 + 弹 QMessageBox + `sys.exit(1)`（不静默 abort）。
     """
+    if os.name == "nt" or "--remote" in sys.argv:
+        from fast_ros2_launch.remote.client import main as remote_main
+        if "--remote" in sys.argv:
+            sys.argv.remove("--remote")
+        return remote_main()
     _log.info("==== 启动 main() argv=%s ====", sys.argv)
     _ensure_qt_libs()
     try:

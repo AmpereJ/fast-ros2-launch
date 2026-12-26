@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fast-ros2-launch"
-version = "2.2.1"
+version = "2.4.0"
 description = "ROS 2 工作区启动控制中心：扫描包 → 参数表单 → 一键启动 → 进程管理；V2 启动协议 fast_ros2_launch.json（PyQt6）"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -20,10 +20,15 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-gui = ["PyQt6>=6.5"]
-dev = ["pytest>=8", "PyQt6>=6.5", "ruff>=0.6"]
+gui = ["PyQt6>=6.5", "aiohttp>=3.12,<4"]
+remote = ["aiohttp>=3.12,<4"]
+dev = ["aiohttp>=3.12,<4", "pytest>=8", "PyQt6>=6.5", "ruff>=0.6"]
+
+[tool.setuptools.package-data]
+"fast_ros2_launch.remote" = ["web/*", "*.tgz"]
 
 [project.scripts]
+fast-ros2-remote = "fast_ros2_launch.remote.client:main"
 fast-ros2-launch = "fast_ros2_launch.app:main"
 
 [tool.setuptools.packages.find]

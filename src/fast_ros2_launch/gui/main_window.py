@@ -154,6 +154,21 @@ class MainWindow(QMainWindow):
         button("ROS 工具", None).setMenu(self._tools.tabs.menu())
         button("编辑与构建", self._tools.show_editor, "tinted", "Ctrl+B")
         button("主题", self._toggle_theme)
+        if not os.environ.get("FRL_REMOTE_SESSION"):
+            button("SSH", self._remote, "tinted", "Ctrl+Shift+R")
+
+    def _remote(self):
+        import sys
+        from PyQt6.QtCore import QProcess
+        from PyQt6.QtWidgets import QMessageBox
+
+        assets = Path(__file__).parents[1] / "remote"
+        if not all((assets / name).is_file() for name in ("novnc.tgz", "xterm.tgz", "addon-fit.tgz")):
+            QMessageBox.warning(self, "SSH", "请先运行 python scripts/prepare-remote.py 安装远程资源。")
+            return
+        ok, _ = QProcess.startDetached(sys.executable, ["-m", "fast_ros2_launch.remote.client"])
+        if not ok:
+            QMessageBox.warning(self, "SSH", "无法启动远程客户端，请检查 remote 依赖。")
 
     def _build_panels(self):
         # ---------- 侧栏包树

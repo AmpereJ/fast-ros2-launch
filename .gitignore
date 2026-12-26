@@ -20,3 +20,4 @@ backups/
 .vscode/
 .DS_Store
 browser-screenshots/
+src/fast_ros2_launch/remote/*.tgz

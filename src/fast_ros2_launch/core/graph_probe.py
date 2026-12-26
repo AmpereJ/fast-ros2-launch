@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import select
 import sys
@@ -63,6 +64,7 @@ class _Sample:
         self.count = self.received = self.size = 0
         self.last = None
         self.preview = ""
+        self.scan = None
         self.error = ""
         self.message_type = None
 
@@ -83,6 +85,12 @@ class _Sample:
                     from rosidl_runtime_py.convert import message_to_yaml
 
                     msg = deserialize_message(self.last, self.message_type)
+                    if os.environ.get("FRL_LITE_SCAN") and type(msg).__name__ == "LaserScan":
+                        stride = max(1, math.ceil(len(msg.ranges) / 720))
+                        values = [round(r, 3) if math.isfinite(r) and msg.range_min <= r <= msg.range_max
+                                  else None for r in msg.ranges[::stride]]
+                        if math.isfinite(msg.angle_min) and math.isfinite(msg.angle_increment):
+                            self.scan = [msg.angle_min, msg.angle_increment * stride, values]
                     self.preview = message_to_yaml(msg, truncate_length=256)[:4096]
                 except Exception as exc:
                     self.preview = f"预览失败：{exc}"
@@ -94,6 +102,8 @@ class _Sample:
             preview=self.preview,
             error=self.error,
         )
+        if self.scan:
+            data["scan"] = self.scan
         self.start = now
         self.received = self.size = 0
         return data

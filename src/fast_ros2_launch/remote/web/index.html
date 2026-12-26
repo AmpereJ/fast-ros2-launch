@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fast ROS 2 Launch · 远程调试</title>
+<link rel="stylesheet" href="./screen.css">
+<script type="module" src="./screen.js"></script>
+</head>
+<body>
+<header>
+<strong><b>⠿</b> Fast ROS 2 Launch</strong><span class="pill">SSH</span>
+<span id="host"></span><span id="metrics" hidden></span>
+<div id="toolbar" hidden>
+<button data-panel="fs">文件</button>
+<button data-panel="term">终端</button>
+<button data-panel="service">远端服务</button>
+</div>
+<nav hidden>
+<button id="swap" title="在远端切换窗口 (Alt+Tab)">切换窗口</button>
+<button id="clip">剪贴板</button>
+<button id="zoom">原始比例</button>
+<button id="full">全屏</button>
+<button id="leave" title="仅断开 SSH，远端程序继续运行">断开</button>
+</nav>
+</header>
+<main><div id="welcome">
+<form>
+<small>ROS 2 &nbsp; / &nbsp; REMOTE &nbsp; 2.4</small>
+<h1>连接远程工作区</h1>
+<p>在远端 Linux 上运行完整界面。工作区、构建和仿真均留在主机上。</p>
+<label for="target">SSH 主机</label>
+<input required id="target" placeholder="user@host 或 SSH 配置别名" autocomplete="off" spellcheck="false" autofocus>
+<label for="mode">连接方式</label>
+<select id="mode"><option value="full">完整桌面 · rqt / RViz2 / Gazebo</option>
+<option value="lite">轻量 SSH · 临时脚本</option>
+<option value="managed">托管 SSH · 按需启动</option></select>
+<label for="root">远端启动器目录</label>
+<input required id="root" spellcheck="false" autocomplete="off">
+<div id="autoFields" hidden>
+<label for="workdir">连接后扫描的工作区</label>
+<input id="workdir" placeholder="可选，例如 ~/ros2_ws" spellcheck="false">
+<div class="row"><label class="check"><input type="checkbox" id="monitor">自动连接 ROS 监控</label>
+<input id="defaultDomain" placeholder="域 ID" inputmode="numeric"></div>
+</div>
+<div class="choices"><label class="check"><input type="checkbox" id="remember" checked>记住连接</label>
+<label class="check"><input type="checkbox" id="retry">断线重连</label>
+<label class="check"><input type="checkbox" id="auto">启动时连接</label></div>
+<p id="info" role="status">正在初始化…</p>
+<button id="start" disabled>连接或恢复会话 &nbsp; →</button>
+<details><summary>首次连接与会话说明</summary>
+<p>请先在本机终端用 ssh 登录，核对指纹并配置密钥或代理。非默认端口请使用 SSH 别名。仅连接可信主机和工程。</p>
+<p>关闭页面会保留远端会话。要结束任务，请在远端先停止运行，再关闭启动器窗口。同一账户的连接共享此会话。</p>
+</details>
+</form>
+<aside>
+<article>
+<small>QUICK ACCESS</small><h2>主机工具</h2>
+<p>使用左侧 SSH 主机，可独立打开。</p>
+<button id="filesBtn" data-panel="fs">文件浏览器 <span>浏览、上传与下载</span></button>
+<button id="termBtn" data-panel="term">SSH 终端 <span>交互式命令行</span></button>
+<button id="serviceBtn" data-panel="service">远端服务 <span>安装与自动启动</span></button>
+</article>
+<article><div class="row"><h3>已保存的主机</h3><button id="saveProfile">保存当前</button></div>
+<div id="history"></div><p>只保存主机、路径和连接选项。认证交给本机 OpenSSH。</p></article>
+</aside></div></main>
+<div id="view" hidden></div>
+<section id="lite" hidden>
+<div class="row"><input id="path" placeholder="远端 ROS 工作区，例如 ~/ros2_ws"><button id="scan">扫描工作区</button>
+<span id="state">空闲</span><button id="stop">停止任务</button><button id="close">断开</button></div>
+<div id="notice" role="status"></div>
+<div id="columns">
+<article><h3>启动与参数</h3>
+<div id="summary"></div>
+<select id="targets"></select>
+<div id="protocol">
+<select id="preset"></select>
+<div id="steps"></div>
+<details><summary>变量与参数</summary><div id="vars"></div></details>
+</div>
+<div id="manual" hidden>参数 JSON<textarea id="args" rows="3">{}</textarea></div>
+<button id="launch">启动所选</button>
+</article>
+<article><div class="row"><h3>信息流</h3><input id="domain" placeholder="自动域" title="默认自动跟随协议环境，独立探测可填 ROS_DOMAIN_ID"><button id="watch">连接</button><button id="unwatch">暂停</button></div>
+<div class="row"><select id="kind"><option value="graph">话题</option><option value="services">服务</option></select><select id="topics"></select></div>
+<div id="flow"></div>
+<div id="rate"></div><canvas id="laser" width="480" height="300" hidden></canvas><pre id="preview"></pre>
+</article>
+<article><h3>文件与构建</h3>
+<div class="row"><button id="up">上级</button><select id="files"></select><button id="open">打开</button></div>
+<div id="filename">选择已有 UTF-8 源文件</div>
+<textarea id="source" rows="13" disabled spellcheck="false"></textarea>
+<div class="row"><input id="package" placeholder="包名，留空构建全部"><button id="save" disabled>保存</button>
+<button id="build">构建</button></div>
+</article>
+</div>
+<article><div class="row"><h3>运行日志</h3><select id="logs"></select></div>
+<div id="output"><pre id="events"></pre><pre id="tail"></pre></div></article>
+</section>
+<dialog id="clipboard">
+<h3>文本剪贴板</h3>
+<p>远端复制的内容会显示在此处。也可输入文字发送，回到远端按 Ctrl+V 粘贴。</p>
+<textarea rows="7" spellcheck="false"></textarea>
+<div><button id="cancel">关闭</button><button id="copy">复制到本机</button>
+<button id="send">发往远端</button></div>
+</dialog>
+<dialog id="tools">
+<div class="row toolTop">
+<strong id="toolHost"></strong>
+<button data-panel="fs">文件</button><button data-panel="term">SSH 终端</button><button data-panel="service">远端服务</button>
+<button id="hideTools" title="收起面板，终端会继续运行">收起 ×</button></div>
+<section id="fs" hidden>
+<div class="row"><button id="homeDir">主目录</button><button id="parentDir">上级</button>
+<input id="directory" aria-label="目录"><button id="browse">转到</button>
+<button id="useDir">用于工作区</button></div>
+<div class="row"><input id="filter" placeholder="按名称筛选，Enter 搜索"><label class="check"><input type="checkbox" id="showHidden">隐藏项</label>
+<button id="mkdir">新建文件夹</button><button id="upload">上传文件</button><input hidden type="file" id="picker"></div>
+<div id="fsStatus" role="status"></div>
+<div id="listing"></div>
+<div id="pager" class="row"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+</section>
+<section id="term" hidden>
+<div class="row"><span id="termState">尚未连接</span><button id="restart">新建终端</button><button id="killTerm">结束终端</button></div>
+<div id="console"></div>
+</section>
+<section id="service" hidden>
+<small>USER SERVICE</small><h2>轻量脚本与自动启动</h2>
+<p>使用当前 SSH 用户的 systemd。登录时创建私有 Unix 套接字，连接时才运行 Python。无需 sudo，不开放网络端口。不会自动启动工程。</p>
+<pre id="svcReport" role="status"></pre>
+<div class="row"><button id="install">安装并启用</button><button id="enable">启用</button>
+<button id="disable">停用</button><button id="remove">卸载</button><button id="check">刷新状态</button></div>
+<p>安装后可选「托管 SSH」。没有 systemd 的设备可直接使用临时脚本。停用只影响新连接。</p>
+</section>
+</dialog>
+<dialog id="editor">
+<div class="row"><strong id="editName"></strong><button id="write">保存</button><button id="back">返回</button></div>
+<textarea id="editText" spellcheck="false"></textarea><p id="editStatus"></p>
+</dialog>
+</body>
+</html>

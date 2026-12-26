@@ -15,7 +15,11 @@
 
 ![界面预览](docs/screenshots/v2.2.0-graph.png)
 
-## 环境要求
+## 远程调试（v2.4.0）
+
+Windows 版双击 Fast-ROS2-Launch.exe，Linux 版点击工具栏 SSH。完整桌面保留原生工具并支持断线恢复。轻量 SSH 用主控浏览器显示话题、服务与激光数据，适合不装桌面的设备。两端均可保存主机、启动时连接并恢复监控。可选用户级托管服务按需启动。文件浏览器和交互终端可在连接页直接打开。详见 [安装、能力边界与操作说明](docs/REMOTE.md)。
+
+## 本地 GUI 环境要求
 
 | 项 | 要求 |
 |---|---|
@@ -25,7 +29,7 @@
 | Qt | PyQt6 ≥ 6.5（`pip install -e ".[gui]"`） |
 | 系统库 | `libxcb-cursor0`（X11 下 Qt6 需要；无 sudo 时可本地解包兜底，见下） |
 
-只做本机 GUI。SSH 远程、Docker 面板属规划项，见 [docs/EXTENSIONS.md](docs/EXTENSIONS.md)。
+Linux 可同时使用本地 GUI 与远程客户端。Windows 提供远程客户端。
 
 ## 它解决什么
 
@@ -60,7 +64,9 @@ ROS 2 的启动命令（`ros2 run` / `ros2 launch`）本身简单，但工程一
 | 话题与服务（发布订阅、客户端与服务端、QoS、按需采样、消息预览、频率与流量） | ✅ v2.2.0 |
 | 编辑与构建（工作区内 UTF-8 文件、保存冲突保护、colcon 构建与自动重扫） | ✅ v2.2.0 |
 | 参数预设/记忆、收藏、最近启动 | 🔜 P1（协议内已有 presets） |
-| SSH 远程 / Docker / 生成 launch | 🔜 P2 |
+| SSH 完整桌面与轻量调试 | ✅ v2.3.0 |
+| 托管 SSH、自动重连、遥测、文件浏览与终端 | ✅ v2.4.0 |
+| Docker 面板 / 生成 launch | 🔜 P2 |
 
 ## 快速开始
 
@@ -68,6 +74,7 @@ ROS 2 的启动命令（`ros2 run` / `ros2 launch`）本身简单，但工程一
 # 1) 虚拟环境
 python3 -m venv .venv
 .venv/bin/pip install -e ".[gui,dev]"
+.venv/bin/python scripts/prepare-remote.py  # SSH 客户端资源，本地使用可跳过
 
 # 2) 启动（GUI）
 .venv/bin/fast-ros2-launch
